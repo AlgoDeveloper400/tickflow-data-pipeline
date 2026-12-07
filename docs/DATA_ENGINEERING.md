@@ -1,5 +1,5 @@
 # TickFlow: Data Engineering Documentation
-A C++20 tick-level backtesting engine, built as a **data-engineering project**. It uses partitioned Parquet inputs, an embedded DuckDB ingestion layer, a deterministic simulator and content-addressed (versioned) outputs. It is also **AI-friendly**: an AI assistant can load the repo, run it and read the results directly (section 0). Trading logic is kept to a minimum here; the focus is data layout, ingestion, reproducibility and run time.
+TickFlow is a C++20 tick-level backtesting engine organised around its **data layer**. It uses partitioned Parquet inputs, an embedded DuckDB ingestion layer, a deterministic simulator and content-addressed (versioned) outputs. It is also **AI-friendly**: an AI assistant can load the repo, run it and read the results directly (section 0). Trading logic is kept to a minimum here; the focus is data layout, ingestion, reproducibility and run time.
 
 
 ## Contents
@@ -314,7 +314,7 @@ Not covered by the fingerprint: **tick data** (see section 5.3) and the engine's
 4. Coin-flip baseline: a seeded random-direction comparison
 5. Iceberg versus normal order comparison
 6. Take-profit on/off comparison
-7. Prop-firm (FTMO) challenge simulation (config-driven). This step can be ignored: it is not part of this data-engineering project, but a redacted module from another codebase that is not shared here.
+7. Prop-firm (FTMO) challenge simulation (config-driven). This step can be ignored: it is outside the scope of this repository, being a redacted module from another codebase that is not shared here.
 
 Other CLIs: `02` runs every strategy, `03` and `10` run backtests, `04` and `12` run rolling validation, `13` and `14` run sizing sweeps, and `09` compares strategies. `--no-charts` skips plotting.
 

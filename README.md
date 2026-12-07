@@ -1,9 +1,8 @@
-# TickFlow: a tick-data backtest engine built as a data-engineering project
+# TickFlow: A Partitioned, Versioned Tick-Data Backtesting Pipeline
 
-A C++20 tick-level backtesting engine, written up as a data-engineering project: weekly-partitioned Parquet in,
-embedded DuckDB for ingestion, a deterministic simulator, and content-addressed (versioned) run outputs.
-No trading knowledge is needed to follow it. The interesting parts are the data layout, the loader and the run
-versioning.
+TickFlow is a C++20 tick-level backtesting engine organised around its data layer: weekly-partitioned Parquet
+inputs, an embedded DuckDB ingestion layer, a deterministic simulator, and content-addressed (versioned) run
+outputs. No trading knowledge is needed to follow it. The focus is the data layout, the loader and run versioning.
 
 ## Problem statement
 
@@ -68,7 +67,7 @@ cmake --build build --config Release --parallel                          # first
 Results appear in `results/Dukascopy/sample_momentum_<account>_<id>/`.
 
 **About the FTMO step.** The pipeline output includes an FTMO (prop-firm challenge) stage. You can ignore it. It is
-not part of this data-engineering project: it is a redacted module from another codebase that is not shared here.
+outside the scope of this repository: it is a redacted module from another codebase that is not shared here.
 If CMake complains about a different generator or path, delete `BCK_EG1_V.3.02/build/` and configure again.
 
 ## Repository layout
