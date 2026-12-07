@@ -1,5 +1,5 @@
 # TickFlow: Data Engineering Documentation
-TickFlow is a C++20 tick-level backtesting engine organised around its **data layer**. It uses partitioned Parquet inputs, an embedded DuckDB ingestion layer, a deterministic simulator and content-addressed (versioned) outputs. It is also **AI-friendly**: an AI assistant can load the repo, run it and read the results directly (section 0). Trading logic is kept to a minimum here; the focus is data layout, ingestion, reproducibility and run time.
+TickFlow is a C++20 tick-level backtesting engine built as a **data-engineering pipeline**. It uses partitioned Parquet inputs, an embedded DuckDB ingestion layer, a deterministic simulator and content-addressed (versioned) outputs. It is also **AI-friendly**: an AI assistant can load the repo, run it and read the results directly (section 0). Trading logic is kept to a minimum here; the focus is data layout, ingestion, reproducibility and run time.
 
 
 ## Contents

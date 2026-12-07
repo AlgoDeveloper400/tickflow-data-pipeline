@@ -1,6 +1,6 @@
-# TickFlow: A Partitioned, Versioned Tick-Data Backtesting Pipeline
+# TickFlow: A Tick-Data Backtest Engine Built as a Data-Engineering Pipeline
 
-TickFlow is a C++20 tick-level backtesting engine organised around its data layer: weekly-partitioned Parquet
+TickFlow is a C++20 tick-level backtesting engine built as a data-engineering pipeline: weekly-partitioned Parquet
 inputs, an embedded DuckDB ingestion layer, a deterministic simulator, and content-addressed (versioned) run
 outputs. No trading knowledge is needed to follow it. The focus is the data layout, the loader and run versioning.
 
