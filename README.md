@@ -65,10 +65,10 @@ cmake --build build --config Release --parallel                          # first
 ```
 
 Results appear in `results/Dukascopy/sample_momentum_<account>_<id>/`.
+If CMake complains about a different generator or path, delete `BCK_EG1_V.3.02/build/` and configure again.
 
 **About the FTMO step.** The pipeline output includes an FTMO (prop-firm challenge) stage. You can ignore it. It is
 outside the scope of this repository: it is a redacted module from another codebase that is not shared here.
-If CMake complains about a different generator or path, delete `BCK_EG1_V.3.02/build/` and configure again.
 
 ## Repository layout
 
