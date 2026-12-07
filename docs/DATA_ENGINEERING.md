@@ -403,10 +403,10 @@ Not measured: the C++ loader itself, the Python base engine, any multi-year run,
 | 8 | **ZSTD compression and row-group statistics** | Smaller files (22 to 35 % in the sample) and skipped row groups | _Proposed_; decode speed not measured |
 | 9 | **Compact in-memory tick** (24 down to 16 bytes) | About 33 % less RAM | _Proposed_; precision must be checked |
 | 10 | **Lakehouse as a shared, immutable store** (section 5) | Many jobs read the same data without copying it | _Design only_ |
-### 15.3 What a lakehouse does and does not buy
+### 15.3 What a lakehouse does and does not provide
 **It should not be expected to** make a single run on one machine faster by itself. Reading from a local NVMe drive is normally quicker than reading over a network, and the loader already skips unused columns and unused weeks locally. _This is reasoning, not a measurement: no lakehouse or network read has been benchmarked here._
 
-**It does** provide:
+**It does** provide the following. These benefits describe lakehouse design in general and are not measured in this project, because the lakehouse source is design only (section 5).
 
 - **Scale-out.** Rolling windows, sweep cells, Monte Carlo batches and per-strategy pipelines are independent jobs, and shared data lets many workers run them without full local copies.
 - **Reproducibility.** Snapshot pinning answers the question "which data produced this run?".
