@@ -1,0 +1,22 @@
+# build output
+BCK_EG1_V.3.02/build/
+BCK_EG1_V.3.02/build-*/
+# downloaded dependencies (run BCK_EG1_V.3.02/scripts/fetch_dependencies.ps1)
+BCK_EG1_V.3.02/third_party/duckdb/
+BCK_EG1_V.3.02/third_party/nlohmann/
+# generated outputs (folders are kept via .gitkeep)
+results/*
+comparisons/*
+!results/.gitkeep
+!results/README.md
+!comparisons/.gitkeep
+!comparisons/README.md
+# python / editor / local tooling
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+.claude/
+*.log
+.take_profit_step_state.json

@@ -1,0 +1,2 @@
+symbol,mt5_symbol,point,trade_tick_size,trade_tick_value,digits,spread,trade_contract_size,volume_min,volume_max,volume_step,swap_long,swap_short,swap_mode,swap_rollover3days,trade_mode,filling_mode,expiration_mode,margin_initial,margin_maintenance,margin_hedged,margin_currency,currency_base,currency_profit
+GBPUSD,GBPUSD,1e-05,1e-05,1.0,5,0,100000.0,0.01,10000.0,0.01,-2.7042800000000002,-1.7019000000000002,1,7,4,2,15,0.0,0.0,0.0,,GBP,USD

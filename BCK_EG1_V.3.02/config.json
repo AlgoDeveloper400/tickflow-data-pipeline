@@ -1,0 +1,214 @@
+{
+  "_comment_strategy_name": "Active strategy, engine-wide -- change this to switch. A strategy is any folder strategies/<name>/ containing a config.json. Bundled demo strategies: sample_momentum, sample_mean_reversion, sample_alternating, sample_always_long (see README).",
+  "strategy_name": "sample_momentum",
+  "_comment_paths": "Shared across every strategy (same market data, same output drive). Each strategy's OWN signal_root lives in its own strategies/<name>/config.json instead -- never here.",
+  "paths": {
+    "tick_root": "../data/ticks",
+    "specs_root": "../data/specs",
+    "_comment_broker": "specs_root is broker-subdivided: specs_root/<broker>/<symbol>/specs.csv (the broker's own symbol name goes in the mt5_symbol column). paths.broker picks which broker's contract specs (lot min/max/step, contract size, margin) the engine reads. Results go to output_root/<broker>. A symbol the chosen broker has no specs.csv for is skipped with a warning.",
+    "broker": "Dukascopy",
+    "output_root": "../results",
+    "_comment_comparisons_root": "Where scripts/09_strategy_comparison.py writes cross-strategy comparison charts/reports. Reads FROM output_root, writes TO here.",
+    "comparisons_root": "../comparisons",
+    "_comment_paths_layout": "All paths may be absolute or RELATIVE TO THIS ENGINE FOLDER. The defaults point at the sibling folders next to the engine folder: ../data (inputs) and ../results, ../comparisons (outputs)."
+  },
+  "trading": {
+    "_comment": "Global defaults used by the simulator",
+    "initial_capital": 200000.0,
+    "_comment_max_drawdown_stop": "Halt the backtest once capital falls this far below its peak. Accepts a percent (30 = 30%) or a fraction (0.30) -- both work.",
+    "max_drawdown_stop": 30.0,
+    "_comment_execution_quality": "good = tight fills, minimal delay | moderate = realistic | bad = random delays + worse fills",
+    "execution_quality": "moderate",
+    "_comment_commission": "Round-trip commission in USD per lot (one charge per filled trade, scales with lot_size).",
+    "commission_per_lot_usd": 6.0,
+    "leverage": 10.0
+  },
+  "iceberg": {
+    "_comment": "Everything about splitting a large order into partial fills lives here, engine-wide -- kept separate from 'trading' above so it doesn't get lost among unrelated settings.",
+    "_comment_toggle": "THE ON/OFF SWITCH ITSELF IS NOT HERE -- whether iceberg is used at all, and how many slices, is a PER-STRATEGY choice: see strategies/<name>/config.json's 'trading' section -> 'enable_iceberg' (true/false) and 'iceberg_num_orders' (slice count). This root section only holds the engine-wide mechanics BELOW that apply once a strategy has switched it on. Comparison tool: scripts/07_iceberg_comparison.py, output under '<strategy>/Iceberg Vs Normal Comparison/'.",
+    "_comment_tick_delay": "How many ticks pass between one iceberg slice filling and the next one arming. PLACEHOLDER for now: a single engine-wide tick count, coarser than real order-slicing. Planned next step (not built yet): chunk each iceberg order at the SIGNAL level instead, so each slice carries its own delay from the signal file -- this setting goes away once that lands. A strategy can override this itself via its own 'trading' section's 'tick_delay' key, same later-wins rule as enable_iceberg.",
+    "tick_delay": 3,
+    "_comment_large_lot_threshold": "A SEPARATE partial-fill mechanism from iceberg above (grouped here for readability, not because it's the same thing) -- only kicks in when iceberg is OFF for that trade; iceberg always takes priority when both would apply. Orders below this lot size fill instantly. At/above it: partial fills + tick delay + book-walk price. 0 = disabled.",
+    "large_lot_threshold": 15.0
+  },
+  "validation": {
+    "_comment": "rolling_validation.py -- Same signal chunks in both phases (paired windows). Phase 1: 100% of chunk. Phase 2: backtest_ratio IS + walk_forward_ratio OOS within each chunk. Optional target_windows (e.g. 8) fixes window count.",
+    "backtest_ratio": 0.75,
+    "walk_forward_ratio": 0.25,
+    "target_windows": 3,
+    "_comment_shift": "Window shift for rolling validation (both phases, single-symbol and portfolio). shift_enabled false = windows sit back to back with no overlap (the original behavior). true = every window keeps its planned length (from target_windows / ~100 signals) but the NEXT window starts shift_signals signals after the previous window's START, so consecutive windows overlap by (window length - shift_signals) signals -- e.g. window length 20 + shift_signals 5 -> starts at signal 0, 5, 10, ... A shift larger than the window length is capped to it (never skips signals). If the last stride doesn't land exactly on the final signal, one more full-length window ending on it is added, so every window has the same length and the newest signals are never left out. Overlap means the same trade is simulated in several windows, so the combined files (all_windows/out_of_sample) keep each trade only once (earliest window); per-window folders keep their own copies. Note more windows than target_windows are produced when shift < window length (target_windows then only sets the window LENGTH).",
+    "shift_enabled": false,
+    "shift_signals": 10,
+    "_comment_cores": "Max parallel window jobs (thread pool). 1 = sequential. Set to your CPU core count or lower.",
+    "cores": 4
+  },
+  "walk_forward": {
+    "_comment": "Hard split for backtest.py -- train_ratio of signal days = in-sample, rest = out-of-sample",
+    "enabled": true,
+    "train_ratio": 0.7
+  },
+  "multi_asset": {
+    "_comment": "When enabled, the multi-symbol scripts run all symbols on ONE shared account.",
+    "enabled": true,
+    "symbols": [
+      "BTCUSD",
+      "XAUUSD",
+      "US30",
+      "US2000",
+      "EURUSD",
+      "WTI",
+      "USTECH100",
+      "US500"
+    ],
+    "_comment_exclude_symbols": "FALLBACK ONLY: a strategy's own top-level exclude_symbols in strategies/<name>/config.json REPLACES this list. Comma-separated, e.g. XAUUSD, BTCUSD. Blank = no exclusions.",
+    "exclude_symbols": "",
+    "_comment_max_total_signals_per_day": "Optional cap on NEW trades opened across ALL symbols combined per calendar day. null/absent = unlimited. 0 = disabled (no trades). Ties among symbols competing for the day's remaining slot(s) are broken by the order of the 'symbols' list above (first = highest priority).",
+    "max_total_signals_per_day": 8,
+    "_comment_use_priority": "true = same-timestamp ties go to whichever symbol is listed first above (deterministic, the default). false = remove that priority: earliest signal still wins, but exact ties are broken by a random draw.",
+    "use_priority": true
+  },
+  "monte_carlo": {
+    "_comment": "Settings for monte_carlo_backtest.py / monte_carlo_multi_symbol.py.",
+    "_comment_n_sims": "Number of bootstrap and shuffle simulations to run per phase (each method gets this many, run separately).",
+    "n_sims": 3000,
+    "_comment_seed": "Optional seed so results are reproducible run-to-run. null/absent = a fresh random shuffle every time.",
+    "seed": 42
+  },
+  "coin_flip_baseline": {
+    "_comment": "Is the strategy actually better than random guessing? When enabled, every BUY/SELL signal's direction is replaced with an independent 50/50 coin flip before simulation -- the signal files on disk are never touched. Stop-loss/take-profit stay correct because they're recomputed from the (possibly flipped) direction at simulation time; only the entry price is re-mirrored around the market price at that signal's own entry_time, so a breakout stays the same distance from the session open on whichever side the coin flip picked. Output goes to a separate <mode>_coin_flip folder next to the real one (e.g. standard_coin_flip/, rolling_validation_coin_flip/) so it never overwrites real results -- run once with this false, once true, then use core/comparison/coin_flip_comparison.py (or scripts/06_coin_flip_comparison.py) to compare them.",
+    "enabled": false,
+    "_comment_seed": "Seed for the coin-flip draws. Same seed -> identical flips every run (reproducible). null/absent = 42 (a fixed default, not fresh-random each run -- unlike monte_carlo.seed above, reproducibility by default matters more here since the whole point is comparing two runs).",
+    "seed": 42
+  },
+  "news": {
+    "_comment": "Blackout windows around economic-news events. Blocks new entries during the window; flattens open trades on news unless held long enough (see min_hours_held_before_news_exit). Daily hard exit (21:00) comes from strategy config.json, not the signal file.",
+    "enabled": false,
+    "news_root": "../data/news",
+    "minutes_before": 10,
+    "minutes_after": 10,
+    "blocked_impacts": [
+      "high"
+    ],
+    "min_hours_held_before_news_exit": 3.0,
+    "_comment_min_hours_held": "Trades open at least this many hours are NOT closed for news. Newer trades still news-exit. New entries are blocked if the signal arms during a news blackout window.",
+    "_comment_tz": "Minutes to add to raw news times so they match the tick clock (0 = same clock).",
+    "tz_shift_minutes": 0,
+    "block_holidays": false,
+    "_comment_map": "symbol -> currency calendars to apply (also used by the holidays filter, which has no map of its own). BTCUSD/XAUUSD/US30/US2000 are USD-only; US30/US2000 must be set explicitly (no USD substring to infer from). The forex pairs use BOTH legs' calendars -- a news blackout or holiday on either currency blocks the pair: EURUSD=EUR+USD, GBPUSD=GBP+USD, USDJPY=USD+JPY, USDZAR=USD+ZAR (a calendar file must exist under news_root/holiday_root for every currency listed, or that leg is silently ignored by the news filter).",
+    "symbol_currency_map": {
+      "BTCUSD": [
+        "USD"
+      ],
+      "XAUUSD": [
+        "USD"
+      ],
+      "US30": [
+        "USD"
+      ],
+      "US2000": [
+        "USD"
+      ],
+      "EURUSD": [
+        "EUR",
+        "USD"
+      ],
+      "WTI": [
+        "USD"
+      ],
+      "USTECH100": [
+        "USD"
+      ],
+      "US500": [
+        "USD"
+      ],
+      "GBPUSD": [
+        "GBP",
+        "USD"
+      ],
+      "USDJPY": [
+        "USD",
+        "JPY"
+      ],
+      "USDZAR": [
+        "USD",
+        "ZAR"
+      ]
+    }
+  },
+  "holidays": {
+    "_comment": "Skip entire trading days on market holidays. Layout: <holiday_root>/<CURRENCY>/<CURRENCY>.parquet",
+    "enabled": true,
+    "holiday_root": "../data/holidays"
+  },
+  "lot_scaling": {
+    "_comment": "Account-growth lot scaling, engine-wide (every strategy, both single-symbol and portfolio runs). When enabled, every trade's lot size (from the active strategy's own per-symbol lot_size) is multiplied by 1 + floor(peak account growth % / scale_step_pct) * (scale_increase_pct / 100). Peak growth % = how far the account's highest-ever equity is above initial_capital, as a % of initial_capital -- a ratchet that never decreases just because equity dips slightly. PERCENT-based (changed 2026-10-23): it means the same on a $10K or a $1M account, and with step % = increase % the lots grow about as fast as the account, so the share of equity risked per trade stays roughly flat instead of creeping up.",
+    "enabled": true,
+    "_comment_scale_step_pct": "Every this many PERCENT of account growth (peak equity vs initial_capital) adds one scale_increase_pct step. 10 = every +10% the account grows. (The old fixed-dollar step, scale_step_usd, is only used if this is 0/missing.)",
+    "scale_step_pct": 10.0,
+    "_comment_scale_increase_pct": "% lot-size increase per step, cumulative (2 steps reached = 2x this, not this twice). 10 with scale_step_pct 10 = lots grow in line with the account; use a smaller number (e.g. 5) to make lots grow slower than the account.",
+    "scale_increase_pct": 15.0,
+    "_comment_drawdown_reset_pct": "PULLBACK RULE, in points of growth on initial_capital (the same units as scale_step_pct): once the account is this many points or more below its peak -- e.g. peak +50% pulled back to +40% with this at 10 -- the lot level follows where the account is NOW down the same ladder (+40% gets the +40% lot, 1.4x), not straight to base. Base (1.0x) only when current growth is below one step, which includes any time equity is below initial_capital. Less than this far below the peak, the peak's level holds; recovering into that band brings the peak's level back. 0 = never step down. (Legacy dollar mode keeps the old rule: drop straight to base at this % below peak equity.)",
+    "drawdown_reset_pct": 10.0
+  },
+  "sizing_sweep": {
+    "_comment": "Sweep ranges are RELATIVE to each symbol's own current stoploss_points/lot_size in the active strategy's config.json.",
+    "stoploss_multiplier_min": 0.3,
+    "stoploss_multiplier_max": 3.0,
+    "stoploss_steps": 10,
+    "lot_multiplier_max": 3.0,
+    "lot_steps": 10,
+    "_comment_cores": "Max parallel sizing-sweep grid cells (thread pool). 1 = sequential.",
+    "cores": 4,
+    "target_risk_min_usd": 35.0,
+    "target_risk_max_usd": 50.0,
+    "_comment_target_risk": "Expected per-trade dollar risk band (stoploss_points * lot_size * point_value) -- highlighted on the sweep charts, does not change which cells run.",
+    "_comment_breakeven_trailing": "Second, separate sweep at the symbol's FIXED base stoploss/lot: breakeven_multiplier x trailing_stop_multiplier. Ranges are RELATIVE to the hardcoded breakeven_multiplier/trailing_stop_multiplier in the active strategy's config.json, same pattern as the stoploss/lot ranges above. 0 (fully disabled) is always included as an extra grid point on each axis.",
+    "breakeven_multiplier_min": 0.5,
+    "breakeven_multiplier_max": 2.0,
+    "breakeven_steps": 6,
+    "trailing_multiplier_min": 0.5,
+    "trailing_multiplier_max": 2.0,
+    "trailing_steps": 6
+  },
+  "ftmo": {
+    "_comment": "Post-backtest what-if analysis: would this strategy pass an FTMO Challenge, and how many payouts would a funded account get? PORTFOLIO (multi-symbol) only -- run with 'python scripts/08_ftmo_stages_and_payouts.py' after a completed multi-symbol backtest. Applies to BOTH sources it reads (the standard backtest AND, if you've run one, rolling validation) -- one shared settings block below, not two. Full methodology: core/analysis/ftmo_simulator.py module docstring. Output under '<strategy>/FTMO Stages And Payouts/'.",
+    "_comment_how_to_adjust": "QUICK GUIDE -- freely play with: account_sizes, n_sims, seed, and everything in 'funded' (payout cadence/split). Leave 'stage1'/'stage2' and funded.max_daily_loss_pct/max_total_loss_pct alone unless FTMO actually changes those rules -- they're copied straight from ftmo.com, not tuning knobs. max_challenge_attempts/max_days_per_attempt/max_inactivity_calendar_days are computational safety caps, not FTMO rules -- see each one's own comment.",
+    "account_sizes": [
+      200000
+    ],
+    "_comment_account_sizes": "ONLY these size(s) get simulated. Add more (e.g. [10000, 200000]) to compare, or swap this one out for a different account.",
+    "n_sims": 2000,
+    "_comment_n_sims": "How many simulated traders/accounts per run. Higher = smoother charts, slower run. 2000 is a good default; try 500 for a quick check.",
+    "seed": 42,
+    "_comment_seed": "Fixed number = same result every run (good for comparing changes). Set to null for a fresh random draw each time.",
+    "max_challenge_attempts": 20,
+    "_comment_max_challenge_attempts": "SAFETY CAP, not a rule -- a simulated trader still not funded after this many fresh Stage-1 purchases is counted as 'gave up' instead of retried forever.",
+    "max_days_per_attempt": 180,
+    "_comment_max_days_per_attempt": "SAFETY CAP, not a rule -- FTMO itself has no time limit on Stage 1/2. An attempt still going (no breach, target not hit) after this many simulated trading days is counted as 'timed out'.",
+    "max_inactivity_calendar_days": 60,
+    "_comment_max_inactivity_calendar_days": "A REAL FTMO rule (confirmed on ftmo.com): zero trades for this many CONSECUTIVE CALENDAR days closes the account (warning at half this). Applies to Stage 1, Stage 2 and funded. Don't change unless FTMO changes this rule.",
+    "stage1": {
+      "profit_target_pct": 10.0,
+      "max_daily_loss_pct": 5.0,
+      "max_total_loss_pct": 10.0,
+      "min_trading_days": 4
+    },
+    "stage2": {
+      "profit_target_pct": 5.0,
+      "max_daily_loss_pct": 5.0,
+      "max_total_loss_pct": 10.0,
+      "min_trading_days": 4
+    },
+    "_comment_stages": "FTMO's real 2-step Challenge rules (confirmed on ftmo.com) -- do not tune these to change results. max_daily_loss_pct is a FIXED DOLLAR amount off the account's ORIGINAL balance (not the current day's), max_total_loss_pct is likewise always static against the original balance.",
+    "funded": {
+      "profit_split_pct": 80.0,
+      "payout_interval_calendar_days": 30,
+      "max_payout_cycles": 12,
+      "max_daily_loss_pct": 5.0,
+      "max_total_loss_pct": 10.0,
+      "_comment": "PLAY WITH: profit_split_pct (your cut), payout_interval_calendar_days (days between payouts -- 14 = FTMO's real default bi-weekly cycle, 30 = monthly/salary-style, currently set), max_payout_cycles (how many payouts the simulated year covers -- keep roughly 365/payout_interval_calendar_days so the horizon stays ~1 year; 12 cycles x 30 days = 1 year of monthly payouts). DON'T casually change max_daily_loss_pct/max_total_loss_pct -- same real FTMO rule as stage1/stage2 above, just still in force once funded.",
+      "_comment_mechanics": "Every cycle, ALL profit since the last payout is swept out: profit_split_pct to you, the rest to FTMO, balance reset to its last-payout baseline. A losing cycle pays nothing and nothing resets. Stops early on a loss-limit breach. NOT modeled: FTMO's real Scaling Plan can raise your split toward 90/10 over time -- this uses one flat split for the whole horizon, so real payouts on a growing account could run higher than shown here.",
+      "_comment_calendar_note": "The simulator resamples abstract trading days, not real calendar dates, so payout_interval_calendar_days gives a RHYTHM (e.g. 12 payouts/year for monthly) rather than literally landing on the 1st of each month."
+    }
+  }
+}
